@@ -21,7 +21,7 @@ Environment variables (Render → service → Environment, then redeploy):
 
 | Variable | What it does |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | The live domain, no trailing slash. Used for canonical URLs, sitemap and social previews. Falls back to the onrender.com URL. |
+| `NEXT_PUBLIC_SITE_URL` | Optional. Overrides the live domain (default `https://thecreativeworks.in`) used for canonical URLs, sitemap and social previews. |
 | `NEXT_PUBLIC_FORM_ENDPOINT` | Optional Formspree/Web3Forms URL for the enquiry form. Empty: the form opens WhatsApp with the enquiry filled in. |
 
 ## Editing content

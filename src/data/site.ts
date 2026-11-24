@@ -9,13 +9,8 @@ export const site = {
   descriptor: "A Digital Marketing & Technology Company",
   logoTagline: "Innovation | Design | Marketing",
   tagline: ["Creative Ideas.", "Powerful Execution.", "Measurable Growth."],
-  // Set NEXT_PUBLIC_SITE_URL to the real domain once it is bought. Render's onrender.com URL is used until then.
-  url: (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.RENDER_EXTERNAL_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
-    "http://localhost:3000"
-  ).replace(/\/$/, ""),
+  // The live domain. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging copy).
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://thecreativeworks.in").replace(/\/$/, ""),
   phone: "+91 76196 72667",
   phoneRaw: "917619672667",
   email: "creativestudios018@gmail.com",

@@ -11,8 +11,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       # Set these two in the Render dashboard (Environment tab), then redeploy:
-      - key: NEXT_PUBLIC_SITE_URL
-        sync: false # e.g. https://creativeworks.in (your final domain, no trailing slash)
+      # NEXT_PUBLIC_SITE_URL defaults to https://thecreativeworks.in (src/data/site.ts)
       - key: NEXT_PUBLIC_FORM_ENDPOINT
         sync: false # optional: Formspree/Getform URL; without it the form sends to WhatsApp
     headers:
