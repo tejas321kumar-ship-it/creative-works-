@@ -2,30 +2,17 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { services, site, whatsappLink } from "@/data/site";
-
-type Fields = { name: string; company: string; email: string; phone: string; service: string; description: string };
-const empty: Fields = { name: "", company: "", email: "", phone: "", service: "", description: "" };
+import { emptyFields as empty, enquiryMessage, pickService, validateEnquiry as validate, waAppLink, waWebLink, type Fields } from "@/lib/enquiry";
 
 // Where enquiries go. Set NEXT_PUBLIC_FORM_ENDPOINT to a form service URL that accepts JSON
 // (for example Formspree or Web3Forms). Without it, the form opens WhatsApp with the details filled in.
 const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT;
 
-function validate(f: Fields) {
-  const e: Partial<Record<keyof Fields, string>> = {};
-  if (!f.name.trim()) e.name = "Please enter your name.";
-  if (!f.email.trim() && !f.phone.trim()) e.email = "Give us an email or a phone number so we can reply.";
-  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "That email doesn't look right, for example name@company.com.";
-  if (f.phone && f.phone.replace(/\D/g, "").length < 10) e.phone = "Please enter a 10-digit phone number.";
-  if (!f.service) e.service = "Choose a service, or 'Not sure yet'.";
-  if (f.description.trim().length < 10) e.description = "Tell us a little about the project (a sentence is enough).";
-  return e;
-}
-
 // Reads ?service= from the URL (links on the Services page) without breaking static prerendering.
 const noop = () => () => {};
 function useServiceParam() {
   const s = useSyncExternalStore(noop, () => new URLSearchParams(location.search).get("service") ?? "", () => "");
-  return services.some((x) => x.name === s) ? s : "";
+  return pickService(s, services.map((x) => x.name));
 }
 
 export default function EnquiryForm() {
@@ -43,8 +30,7 @@ function Form({ service }: { service: string }) {
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
   };
 
-  const message = () =>
-    `New enquiry from the website\nName: ${f.name}\nCompany: ${f.company || "-"}\nEmail: ${f.email || "-"}\nPhone: ${f.phone || "-"}\nService: ${f.service}\nProject: ${f.description}`;
+  const message = () => enquiryMessage(f);
 
   async function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,7 +42,11 @@ function Form({ service }: { service: string }) {
       return;
     }
     if (!ENDPOINT) {
-      window.open(whatsappLink(message()), "_blank", "noopener");
+      // Phones: wa.me opens the WhatsApp app straight away.
+      // Computers: wa.me shows an extra "Open WhatsApp" page, so open the desktop app's chat directly instead.
+      const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      if (mobile) window.open(whatsappLink(message()), "_blank", "noopener");
+      else window.location.href = waAppLink(site.phoneRaw, message());
       setStatus("whatsapp");
       return;
     }
@@ -111,7 +101,14 @@ function Form({ service }: { service: string }) {
         </button>
         <p className="form-status" role="status">
           {status === "sent" && "Thanks! Your enquiry is with us and we'll get back to you soon."}
-          {status === "whatsapp" && "WhatsApp opened with your details. Just press send."}
+          {status === "whatsapp" && (
+            <>
+              WhatsApp opened with your details. Just press send. No WhatsApp app?{" "}
+              <a className="ul" href={waWebLink(site.phoneRaw, message())} target="_blank" rel="noopener">
+                Use WhatsApp Web
+              </a>
+            </>
+          )}
           {status === "error" && (
             <>Something went wrong sending the form. Please email <a href={`mailto:${site.email}`}>{site.email}</a> or WhatsApp us.</>
           )}

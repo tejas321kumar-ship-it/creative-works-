@@ -17,7 +17,7 @@ export default function ContactPage() {
   const brochure = publicFileExists(site.brochure);
   return (
     <>
-      <PageHead tag="Contact" title="let's talk" lead="Tell us about your project. Fill in the form, or skip it and message us on WhatsApp." />
+      <PageHead tag="Contact" title="Let's talk" lead="Tell us about your project. Fill in the form, or skip it and message us on WhatsApp." />
       <section className="wrap" style={{ paddingBottom: "var(--section)" }} aria-label="Contact">
         <div className="contact-grid">
           <div data-reveal>

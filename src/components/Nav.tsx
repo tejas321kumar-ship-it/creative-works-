@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import CubeMark from "./CubeMark";
 import { nav, site, whatsappLink } from "@/data/site";
 
 export default function Nav() {
@@ -33,8 +32,7 @@ export default function Nav() {
   return (
     <header className="wrap site-nav">
       <Link href="/" className="logo" aria-label="Creative Works, home">
-        <CubeMark />
-        {site.name}
+        <img src="/brand/logo-light.png" alt="" width={1165} height={289} />
       </Link>
 
       <nav aria-label="Main">
@@ -56,7 +54,7 @@ export default function Nav() {
 
       <div className="nav-actions">
         <Link href="/contact/" className="btn">
-          Get a quote <span className="arr" aria-hidden="true">→</span>
+          Enquire <span className="arr" aria-hidden="true">→</span>
         </Link>
         <button ref={openRef} className="menu-btn" aria-label="Open menu" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)}>
           <span />

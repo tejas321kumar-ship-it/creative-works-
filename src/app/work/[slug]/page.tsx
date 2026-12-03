@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BeforeAfter from "@/components/BeforeAfter";
 import Cta from "@/components/Cta";
+import Gallery from "@/components/Gallery";
 import Media from "@/components/Media";
 import PageHead from "@/components/PageHead";
 import Reels from "@/components/Reels";
@@ -32,35 +33,26 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   if (i < 0) notFound();
   const p = projects[i];
   const next = projects[(i + 1) % projects.length];
-  const images = p.media.images ?? [];
+  // With a logo, the logo is the cover and every website screen (the poster too) goes to the gallery.
+  const images = [...(p.logo && p.live && p.media.poster ? [p.media.poster] : []), ...(p.media.images ?? [])];
   const films = (p.films ?? []).map((f) => ({ ...f, project: p }));
 
   return (
     <>
-      <PageHead tag={p.name} title={p.name.toLowerCase()} lead={p.summary} crumb={{ href: "/work/", label: "Work" }} />
-
-      <section className="wrap" aria-label="Project">
-        {p.brief ? (
-          <BeforeAfter project={p} before={p.brief} />
-        ) : (
-          <Media project={p} className="cover" priority />
-        )}
-        <dl className="facts">
-          <div>
-            <dt>Category</dt>
-            <dd>{p.category}</dd>
-          </div>
-          <div>
-            <dt>Industry</dt>
-            <dd>{p.industry}{p.demo && <><br />Showcase build</>}</dd>
-          </div>
-          <div>
-            <dt>What we made</dt>
-            <dd>
-              <ul>{p.services.map((s) => <li key={s}>{s}</li>)}</ul>
-            </dd>
-          </div>
-        </dl>
+      <PageHead
+        tag={p.name}
+        title={p.name}
+        lead={p.summary}
+        crumb={{ href: "/work/", label: "Our work" }}
+        aside={
+          p.logo && (
+            <div className="brand-tile" style={p.logo.bg === "transparent" ? undefined : { background: p.logo.bg }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.logo.src} alt={`${p.name} logo`} width={p.logo.width} height={p.logo.height} fetchPriority="high" />
+            </div>
+          )
+        }
+      >
         {p.live && (
           <p style={{ marginTop: 28 }}>
             <a className="btn" href={p.live} target="_blank" rel="noopener">
@@ -69,6 +61,35 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             </a>
           </p>
         )}
+      </PageHead>
+
+      <section className="wrap" aria-label="Project">
+        {!p.logo && (p.brief ? <BeforeAfter project={p} before={p.brief} /> : <Media project={p} className="cover" priority />)}
+        <div className={`overview${p.approach || p.brief ? "" : " solo"}${p.logo ? "" : " gap"}`}>
+          {(p.approach || p.brief) && (
+            <div className="ov-main">
+              <span className="tag">What we did</span>
+              {p.brief && <p><b>The brief.</b> {p.brief}</p>}
+              {p.approach && <p>{p.approach}</p>}
+            </div>
+          )}
+          <dl className="facts">
+            <div>
+              <dt>Category</dt>
+              <dd>{p.category}</dd>
+            </div>
+            <div>
+              <dt>Industry</dt>
+              <dd>{p.industry}{p.demo && <><br />Showcase build</>}</dd>
+            </div>
+            <div>
+              <dt>What we made</dt>
+              <dd>
+                <ul className="made">{p.services.map((s) => <li key={s}>{s}</li>)}</ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       {films.length > 0 && (
@@ -78,21 +99,6 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             {films.length === 1 ? "The film" : `${films.length} films`}
           </h2>
           <Reels items={films} showClient={false} />
-        </section>
-      )}
-
-      {(p.brief || p.approach) && (
-        <section className="section wrap" aria-label="Brief and approach">
-          <div className="two-col">
-            <div>
-              <span className="tag">The idea</span>
-              <h2 className="h2" style={{ marginTop: 14 }}>From brief to build</h2>
-            </div>
-            <div className="prose">
-              {p.brief && <p><b>The brief.</b> {p.brief}</p>}
-              {p.approach && <p><b>What we did.</b> {p.approach}</p>}
-            </div>
-          </div>
         </section>
       )}
 
@@ -124,15 +130,14 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       )}
 
       {images.length > 0 && (
-        <section className="section wrap" aria-label="Gallery">
-          <div className="gallery">
-            {images.map((src, k) => (
-              <div className="media shot" key={src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={`${p.name}, screen ${k + 1}`} loading="lazy" decoding="async" />
-              </div>
-            ))}
+        <section className="section wrap" style={{ paddingBlock: "clamp(56px, 7vw, 96px) 0" }} aria-labelledby="shots-title">
+          <div className="head-row">
+            <div>
+              <span className="tag">{p.live ? "The website" : "Gallery"}</span>
+              <h2 className="h2" id="shots-title">{p.live ? `Inside ${new URL(p.live).hostname.replace(/^www\./, "")}` : "A closer look"}</h2>
+            </div>
           </div>
+          <Gallery images={images} name={p.name} />
         </section>
       )}
 
@@ -145,7 +150,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         </section>
       )}
 
-      <div className="wrap" style={{ borderTop: "1px solid var(--line)", marginTop: "var(--section)" }}>
+      <div className="wrap" style={{ marginTop: "clamp(48px, 6vw, 88px)" }}>
         <Link className="next-link" href={`/work/${next.slug}/`}>
           <span className="tag">Next project</span>
           <b>{next.name} →</b>

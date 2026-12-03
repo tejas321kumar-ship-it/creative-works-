@@ -24,7 +24,7 @@ export default function AboutPage() {
     <>
       <PageHead
         tag="About"
-        title="ideas that grow businesses"
+        title="Ideas that grow businesses"
         lead="Creative Works was started to help businesses establish and grow their digital presence. We combine creativity, technology and marketing strategy to turn creative ideas into business growth."
       />
 
@@ -80,7 +80,7 @@ export default function AboutPage() {
         />
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 40 }}>
           <Link className="btn" href="/work/">See the work <span className="arr" aria-hidden="true">→</span></Link>
-          <Link className="btn btn-line" href="/services/">Services &amp; prices</Link>
+          <Link className="btn btn-line" href="/services/">Our services</Link>
         </div>
       </section>
 

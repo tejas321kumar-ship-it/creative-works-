@@ -15,7 +15,6 @@ export default function Footer() {
   const brochure = publicFileExists(site.brochure);
   return (
     <footer className="site-footer on-board">
-      <div className="stripe" aria-hidden="true" />
       <div className="wrap">
         <div className="foot-grid">
           <div>
