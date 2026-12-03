@@ -5,15 +5,15 @@ import WorkGrid from "@/components/WorkGrid";
 import { projects } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Work",
-  description: "Campaigns, videos, creatives and websites by Creative Works for brands in travel, education technology, insurance and spiritual seva.",
+  title: "Our work",
+  description: "Films, creatives, websites and AI tools by Creative Works for brands in spiritual seva, travel, pilgrimage and wellness.",
   alternates: { canonical: "/work/" },
 };
 
 export default function WorkPage() {
   return (
     <>
-      <PageHead tag="Work" title="the work" lead="Every project starts as a brief and ends as something people can watch, click or buy. Open one to see how it went from idea to execution." />
+      <PageHead tag="Our work" title="Our work" lead="Every project starts as a brief and ends as something people can watch, click or buy. Open one to see how it went from idea to execution." />
       <section className="wrap" style={{ paddingBottom: "var(--section)" }} aria-label="Projects">
         <WorkGrid items={projects} />
       </section>

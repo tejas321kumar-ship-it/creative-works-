@@ -1,5 +1,6 @@
 import Link from "next/link";
-import BeforeAfter from "@/components/BeforeAfter";
+import Cube from "@/components/Cube";
+import ServicePillars from "@/components/ServicePillars";
 import Cta from "@/components/Cta";
 import Statement from "@/components/Statement";
 import Stats from "@/components/Stats";
@@ -7,37 +8,31 @@ import Wordmark from "@/components/Wordmark";
 import WorkLedger from "@/components/WorkLedger";
 import Reels from "@/components/Reels";
 import SiteCards from "@/components/SiteCards";
-import { clients, films, projects, services, site, testimonials, type Pillar } from "@/data/site";
+import { clients, films, projects, servicesCount, site, testimonials, type Pillar } from "@/data/site";
 
 const sites = projects.filter((p) => p.live);
 
-const pillars: { name: Pillar; colour: string; line: string }[] = [
-  { name: "Creativity", colour: "var(--red)", line: "Ideas people stop scrolling for." },
-  { name: "Technology", colour: "var(--blue)", line: "Websites and apps that do the work." },
-  { name: "Growth", colour: "var(--green)", line: "Campaigns measured in enquiries." },
+const pillars: { name: Pillar; line: string }[] = [
+  { name: "Creativity", line: "Ideas people stop scrolling for." },
+  { name: "Technology", line: "AI voice agents, websites and apps that do the work." },
+  { name: "Growth", line: "Campaigns measured in enquiries." },
 ];
 
-const teaser = [
-  { label: "Websites", price: "₹15,000", note: "Static site, one-time", href: "/services/#websites" },
-  { label: "Social media", price: "₹15,000", note: "Per month, 12 posters + 3 reels", href: "/services/#social" },
-  { label: "Apps", price: "₹1.75L", note: "Android + iOS, store launch", href: "/services/#apps" },
-];
 
 export default function Home() {
-  const hero = projects.find((p) => p.slug === "sevarpane")!;
   return (
     <>
-      {/* Hero: the name, then the idea against the execution */}
-      <section className="wrap" aria-labelledby="hero-title">
+      {/* Hero: the name, the self-solving cube, then a white card, like the deck cover */}
+      <section className="wrap hero" aria-labelledby="hero-title">
         <Wordmark />
         <div className="hero-grid">
-          <div className="hero-copy">
+          <div className="hero-card hero-copy">
             <span className="tag">Vijayanagar, Bengaluru</span>
-            <h1 className="h1" id="hero-title" style={{ marginTop: 16 }}>
+            <h1 className="h1" id="hero-title" style={{ marginTop: 22 }}>
               Digital marketing &amp; technology studio for <em>brands that want to grow</em>
             </h1>
             <p className="lead">
-              {site.tagline.join(" ")} Videos, design, websites, apps and ads under one roof, so your idea reaches people without changing hands five times.
+              {site.tagline.join(" ")} AI voice agents, videos, design, websites, apps and ads under one roof, so your idea reaches people without changing hands five times.
             </p>
             <div className="hero-actions">
               <Link className="btn" href="/contact/">Start a project <span className="arr" aria-hidden="true">→</span></Link>
@@ -45,17 +40,52 @@ export default function Home() {
             </div>
             <div className="pillars-line" aria-label="What we do">
               {pillars.map((p) => (
-                <span key={p.name}><i style={{ background: p.colour }} aria-hidden="true" />{p.name}</span>
+                <span key={p.name}><i aria-hidden="true" />{p.name}</span>
               ))}
             </div>
           </div>
-          <div>
-            <BeforeAfter project={hero} before={hero.brief ?? "The idea: let devotees book temple sevas and poojas online."} />
-            <p style={{ marginTop: 12, fontSize: 14, color: "var(--muted)" }}>
-              Drag to see the brief become the work. <Link className="ul" href={`/work/${hero.slug}/`} style={{ color: "var(--ink)", fontWeight: 600 }}>Open {hero.name} →</Link>
-            </p>
+          <div className="hero-side">
+            <Cube />
+            <p>{site.descriptor}. One team for the idea, the making and the numbers.</p>
+            <a className="btn btn-line" href={`tel:+${site.phoneRaw}`}>Call {site.phone}</a>
           </div>
         </div>
+      </section>
+
+      {/* Who we are */}
+      <section className="wrap" style={{ paddingBottom: "var(--section)" }} aria-labelledby="about-card-title">
+        <aside className="about-card">
+          <div>
+            <span className="tag">Who we are</span>
+            <img className="about-logo" style={{ marginTop: 28 }} src="/brand/logo-light.png" alt={`${site.legalName}: ${site.logoTagline}`} width={1165} height={289} fetchPriority="high" />
+            <h2 className="h3" id="about-card-title">{site.descriptor}</h2>
+            <p className="about-parent">{site.parent}</p>
+          </div>
+          <div>
+            <p className="about-text">
+              From building websites to creating engaging videos and managing complete digital campaigns, we help brands connect with their audiences. The poster, the reel, the website and the ad are made by one team, so they all tell the same story.
+            </p>
+            <dl className="about-facts">
+              <div>
+                <dt>Studio</dt>
+                <dd>{site.address.street}, {site.address.locality}, {site.address.city} {site.address.postalCode}</dd>
+              </div>
+              <div>
+                <dt>Call / WhatsApp</dt>
+                <dd><a className="ul" href={`tel:+${site.phoneRaw}`}>{site.phone}</a></dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd><a className="ul" href={`mailto:${site.email}`}>{site.email}</a></dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd><i className="live-dot" aria-hidden="true" />{site.availability}</dd>
+              </div>
+            </dl>
+            <Link className="ul about-more" href="/about/">More about us →</Link>
+          </div>
+        </aside>
       </section>
 
       {/* Statement: the promise, read as you scroll */}
@@ -86,17 +116,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Films: the real reels */}
-      <section className="section wrap" style={{ paddingTop: 0 }} aria-labelledby="films-title">
-        <div className="head-row">
-          <div>
-            <span className="tag">Films we made</span>
-            <h2 className="h2" id="films-title">Made for the feed</h2>
+      {/* Films: the real reels, from each project in src/data/site.ts */}
+      {films.length > 0 && (
+        <section className="section wrap" style={{ paddingTop: 0 }} aria-labelledby="films-title">
+          <div className="head-row">
+            <div>
+              <span className="tag">Films we made</span>
+              <h2 className="h2" id="films-title">Made for the feed</h2>
+            </div>
+            <p className="lead" style={{ margin: 0, maxWidth: "34ch" }}>Vertical films for temple sevas, pilgrimages and tours. Tap one to watch it with sound.</p>
           </div>
-          <p className="lead" style={{ margin: 0, maxWidth: "34ch" }}>Vertical films for seva bookings and tours. Tap one to watch it with sound.</p>
-        </div>
-        <Reels items={films} />
-      </section>
+          <Reels items={films} />
+        </section>
+      )}
 
       {/* Websites we built */}
       <section className="section wrap" style={{ paddingTop: 0 }} aria-labelledby="sites-title">
@@ -114,31 +146,15 @@ export default function Home() {
         <div className="head-row">
           <div>
             <span className="tag">What we do</span>
-            <h2 className="h2" id="svc-title">Nine services, three jobs</h2>
+            <h2 className="h2" id="svc-title">{servicesCount} services, three jobs</h2>
           </div>
-          <Link className="btn btn-line" href="/services/">Services &amp; prices <span className="arr" aria-hidden="true">→</span></Link>
+          <Link className="btn btn-line" href="/services/">Our services <span className="arr" aria-hidden="true">→</span></Link>
         </div>
-        <div className="pillars" data-reveal>
-          {pillars.map((p) => (
-            <div className="pillar" key={p.name}>
-              <h3><i style={{ background: p.colour }} aria-hidden="true" />{p.name}</h3>
-              <p style={{ color: "var(--muted)", marginTop: 8 }}>{p.line}</p>
-              <ul>
-                {services.filter((s) => s.pillar === p.name).map((s) => (
-                  <li key={s.name}>
-                    <b>{s.name}</b>
-                    <span>{s.line}</span>
-                    {s.from && <em>{s.from}</em>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <ServicePillars />
       </section>
 
       {/* Open Ledger numbers */}
-      <section className="section on-board" aria-labelledby="num-title">
+      <section className="section band-purple" aria-labelledby="num-title">
         <div className="wrap">
           <div className="head-row">
             <div>
@@ -148,26 +164,6 @@ export default function Home() {
             <p className="lead" style={{ maxWidth: "38ch" }}>Every figure on this site shows where it comes from. If we can&rsquo;t source it, we don&rsquo;t print it.</p>
           </div>
           <Stats />
-        </div>
-      </section>
-
-      {/* Price teaser */}
-      <section className="section wrap" aria-labelledby="price-title">
-        <div className="head-row">
-          <div>
-            <span className="tag">Prices, in public</span>
-            <h2 className="h2" id="price-title">Know the cost before the call</h2>
-          </div>
-          <Link className="btn btn-line" href="/services/#estimate">Estimate your budget <span className="arr" aria-hidden="true">→</span></Link>
-        </div>
-        <div className="prices" data-reveal>
-          {teaser.map((t) => (
-            <Link className="price" href={t.href} key={t.label}>
-              <small>{t.label} from</small>
-              <b>{t.price}</b>
-              <span>{t.note}</span>
-            </Link>
-          ))}
         </div>
       </section>
 
